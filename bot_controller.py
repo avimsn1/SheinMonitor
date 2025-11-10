@@ -10,6 +10,7 @@ import json
 from datetime import datetime
 import os
 import threading
+import signal
 
 # Configuration
 def get_config():
@@ -59,10 +60,6 @@ class SheinStockMonitorBot:
             headers = {
                 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
                 'accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
-                'accept-language': 'en-US,en;q=0.5',
-                'accept-encoding': 'gzip, deflate, br',
-                'connection': 'keep-alive',
-                'upgrade-insecure-requests': '1',
             }
             
             response = requests.get(self.config['api_url'], headers=headers, timeout=15)
@@ -321,7 +318,7 @@ Send /help for all commands.
         self.application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, self.show_help))
     
     async def run_bot(self):
-        """Run the bot"""
+        """Run the bot - FIXED VERSION"""
         self.application = Application.builder().token(self.config['telegram_bot_token']).build()
         self.setup_handlers()
         
@@ -331,10 +328,11 @@ Send /help for all commands.
         logger.info("🤖 Bot started successfully - ready for commands!")
         print("🚀 Bot is running on Railway! Open Telegram and send /start to begin monitoring.")
         
+        # Start polling - this will keep the bot running
         await self.application.run_polling()
 
-def main():
-    """Main function"""
+async def main():
+    """Main async function"""
     print("🚀 Starting Shein Stock Monitor Cloud Bot...")
     print("💡 This bot runs 24/7 in the cloud!")
     print("📱 Control it entirely via Telegram commands")
@@ -344,10 +342,11 @@ def main():
     
     try:
         # Run the bot (this will keep running)
-        asyncio.run(monitor_bot.run_bot())
+        await monitor_bot.run_bot()
     except Exception as e:
         logger.error(f"Bot error: {e}")
         print(f"❌ Error: {e}")
 
 if __name__ == "__main__":
-    main()
+    # Proper asyncio execution
+    asyncio.run(main())
